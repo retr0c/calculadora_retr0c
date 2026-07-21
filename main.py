@@ -1,13 +1,32 @@
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QMenu
-from PySide6.QtGui import QPixmap, QAction, QPainter, QColor, QPen, QFont
+from PySide6.QtGui import QPixmap, QAction, QPainter, QColor, QPen, QFont, QFontDatabase
 from PySide6.QtCore import Qt, QPoint, QPropertyAnimation, QTimer
 from ui.retro_button import CalculatorButton
         
 class CalculatorWindow(QWidget):
     def __init__(self):
         super().__init__()
-        
-        
+        self.expression = ""
+        self.display = QLabel(self)
+        self.display.setText("0")
+
+        font_id = QFontDatabase.addApplicationFont(
+            "assets/fonts/digital-7.ttf"
+        )
+        print(font_id)
+        family = QFontDatabase.applicationFontFamilies(font_id)[0]
+
+        font = QFont(family, 30)
+
+        self.display.setFont(font)
+        self.display.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+
+        self.display.setStyleSheet("""
+            QLabel{
+                color: #2D3A2F;
+                background: transparent;
+            }
+        """)
         # Configuración básica (sin bordes del sistema)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Window)
         self.setAttribute(Qt.WA_TranslucentBackground)
@@ -42,6 +61,12 @@ class CalculatorWindow(QWidget):
                 "width": 567,
                 "height": 782,
             }
+        self.display_area = {
+            "x": 197,
+            "y": 226,
+            "width": 622,
+            "height": 169,
+        }
         self.debug_mode = False
 
         self.create_keyboard_layout()
@@ -50,6 +75,7 @@ class CalculatorWindow(QWidget):
             self.draw_keyboard_area()
 
         self.change_scale(0.5)
+        self.display.raise_()
 
         self.setFocusPolicy(Qt.StrongFocus)
 
@@ -89,8 +115,11 @@ class CalculatorWindow(QWidget):
                 self.buttons.append(button)
         
     def on_button_clicked(self, text):
-        print(text)  
-     
+
+        self.expression += text
+
+        self.display.setText(self.expression)
+        print(self.display.geometry())
 
     def update_keyboard_layout(self):
         BUTTON_WIDTH = 0.60
@@ -128,6 +157,29 @@ class CalculatorWindow(QWidget):
                     button_height
                 )
                 index += 1
+        display_x = int(self.display_area["x"] * self.current_scale)
+        display_y = int(self.display_area["y"] * self.current_scale)
+
+        display_width = int(self.display_area["width"] * self.current_scale)
+        display_height = int(self.display_area["height"] * self.current_scale)
+
+        self.display.setGeometry(
+            display_x,
+            display_y,
+            display_width,
+            display_height
+        )
+
+        font = self.display.font()
+        font.setPointSize(max(12, int(display_height * 0.45)))
+        self.display.setFont(font)
+        if self.debug_mode:
+            self.display_debug.setGeometry(
+                display_x,
+                display_y,
+                display_width,
+                display_height
+            )
         if self.debug_mode:
             self.debug_area.setGeometry(
                 keyboard_x,
@@ -146,6 +198,15 @@ class CalculatorWindow(QWidget):
         """)
 
         self.debug_area.show()
+        
+        self.display_debug = QFrame(self)
+
+        self.display_debug.setStyleSheet("""
+        background: rgba(255,0,0,60);
+        border:2px solid red;
+        """)
+
+        self.display_debug.show()
         
     def contextMenuEvent(self, event):
         """Crea el menú de tamaños con clic derecho."""
@@ -205,35 +266,35 @@ class CalculatorWindow(QWidget):
             paso = 10
 
         if event.key() == Qt.Key_Left:
-            self.keyboard_area["x"] -= paso
+            self.display_area["x"] -= paso
 
         elif event.key() == Qt.Key_Right:
-            self.keyboard_area["x"] += paso
+            self.display_area["x"] += paso
 
         elif event.key() == Qt.Key_Up:
-            self.keyboard_area["y"] -= paso
+            self.display_area["y"] -= paso
 
         elif event.key() == Qt.Key_Down:
-            self.keyboard_area["y"] += paso
+            self.display_area["y"] += paso
         elif event.key() == Qt.Key_Q:
-            self.keyboard_area["width"] += paso
+            self.display_area["width"] += paso
 
         elif event.key() == Qt.Key_A:
-            self.keyboard_area["width"] -= paso
+            self.display_area["width"] -= paso
 
         elif event.key() == Qt.Key_W:
-            self.keyboard_area["height"] += paso
+            self.display_area["height"] += paso
 
         elif event.key() == Qt.Key_S:
-            self.keyboard_area["height"] -= paso
+            self.display_area["height"] -= paso
             
         self.update_keyboard_layout()
           
         print(
-            f'X={self.keyboard_area["x"]} | '
-            f'Y={self.keyboard_area["y"]} | '
-            f'W={self.keyboard_area["width"]} | '
-            f'H={self.keyboard_area["height"]}'
+            f'X={self.display_area["x"]} | '
+            f'Y={self.display_area["y"]} | '
+            f'W={self.display_area["width"]} | '
+            f'H={self.display_area["height"]}'
         )
         event.accept()
 app = QApplication([])
