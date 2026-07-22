@@ -2,31 +2,13 @@ from PySide6.QtWidgets import QApplication, QWidget, QLabel, QMenu
 from PySide6.QtGui import QPixmap, QAction, QPainter, QColor, QPen, QFont, QFontDatabase
 from PySide6.QtCore import Qt, QPoint, QPropertyAnimation, QTimer
 from ui.retro_button import CalculatorButton
+from ui.calculator_display import CalculatorDisplay
         
 class CalculatorWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.expression = ""
-        self.display = QLabel(self)
-        self.display.setText("0")
-
-        font_id = QFontDatabase.addApplicationFont(
-            "assets/fonts/digital-7.ttf"
-        )
-        print(font_id)
-        family = QFontDatabase.applicationFontFamilies(font_id)[0]
-
-        font = QFont(family, 30)
-
-        self.display.setFont(font)
-        self.display.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-
-        self.display.setStyleSheet("""
-            QLabel{
-                color: #2D3A2F;
-                background: transparent;
-            }
-        """)
+        self.display = CalculatorDisplay(self)
         # Configuración básica (sin bordes del sistema)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Window)
         self.setAttribute(Qt.WA_TranslucentBackground)
