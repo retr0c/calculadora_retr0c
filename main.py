@@ -100,7 +100,7 @@ class CalculatorWindow(QWidget):
 
         self.expression += text
 
-        self.display.setText(self.expression)
+        self.display.set_expression(self.expression)
         print(self.display.geometry())
 
     def update_keyboard_layout(self):
@@ -145,16 +145,13 @@ class CalculatorWindow(QWidget):
         display_width = int(self.display_area["width"] * self.current_scale)
         display_height = int(self.display_area["height"] * self.current_scale)
 
-        self.display.setGeometry(
+        self.display.update_geometry(
             display_x,
             display_y,
             display_width,
             display_height
         )
-
-        font = self.display.font()
-        font.setPointSize(max(12, int(display_height * 0.45)))
-        self.display.setFont(font)
+        
         if self.debug_mode:
             self.display_debug.setGeometry(
                 display_x,

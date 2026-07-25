@@ -1,13 +1,13 @@
-from PySide6.QtWidgets import QApplication, QWidget, QLabel, QMenu
-from PySide6.QtGui import QPixmap, QAction, QPainter, QColor, QPen, QFont, QFontDatabase
-from PySide6.QtCore import Qt, QPoint, QPropertyAnimation, QTimer
-from ui.retro_button import CalculatorButton
+from PySide6.QtWidgets import  QLabel
+from PySide6.QtGui import  QFont, QFontDatabase
+from PySide6.QtCore import Qt
+
 
 class CalculatorDisplay(QLabel):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-
+        self.raise_()
         self.setText("0")
 
         font_id = QFontDatabase.addApplicationFont(
@@ -27,5 +27,17 @@ class CalculatorDisplay(QLabel):
                 background: transparent;
             }
         """)
-        def set_expression(self, expression):
+    def set_expression(self, expression):
             self.setText(expression)
+        
+    def update_geometry(self, display_x, display_y, width, height):
+            self.setGeometry(
+                display_x,
+                display_y,
+                width,
+                height
+            )
+
+            font = self.font()
+            font.setPointSize(max(12, int(height * 0.45)))
+            self.setFont(font)
